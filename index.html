@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>言えないことを、音にする</title>
+<meta name="description" content="言えなかったひと言を入れると、言葉が消えて、曲だけが残ります。">
+<meta property="og:type" content="website"><meta property="og:url" content="https://futatsuzu-bl.github.io/gakufu/">
+<meta property="og:title" content="言えないことを、音にする｜楽譜の余白に、君の声"><meta property="og:description" content="言えなかったひと言を入れると、言葉が消えて、曲だけが残ります。">
+<meta property="og:image" content="https://futatsuzu-bl.github.io/gakufu/ogp.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Old+Mincho:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#e9eef0;--sheet:#fbfcfb;--ink:#17323b;--soft:#5b727a;--line:#a9bbc1;--voice:#c2562b;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:500;line-height:1.8;-webkit-text-size-adjust:100%}
+main{max-width:680px;margin:0 auto;padding:44px 20px 56px}
+h1{font-size:clamp(33px,9.6vw,58px);line-height:1.42;font-weight:700;margin:0;position:relative;padding:4px 0;
+ background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px .355em) 0 .52em/100% 1.43em no-repeat}
+h1 span{display:block}h1 span+span{padding-left:1.5em;margin-top:.2em}
+.lead{margin:26px 0 22px;font-size:16px}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+input{width:100%;font:400 23px/1.5 "Klee One",cursive;color:var(--ink);background:var(--sheet);border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:14px 12px}
+input::placeholder{color:#8a9da4}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+button{font:500 16px/1.4 "Zen Old Mincho","Hiragino Mincho ProN",serif;color:var(--ink);background:transparent;border:1px solid var(--soft);border-radius:3px;padding:11px 15px;min-height:46px;cursor:pointer;touch-action:manipulation}
+.main{width:100%;background:var(--ink);color:#fff;border-color:var(--ink);font-size:19px;font-weight:700;padding:16px}
+.main:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid var(--voice);outline-offset:3px}
+.note{font-size:13.5px;color:var(--soft);margin:12px 0 0}
+#play[hidden],#ask[hidden]{display:none}
+#tap{margin:0 0 14px;color:var(--voice);font-weight:700}#tap[hidden]{display:none}
+#sheet{background:var(--sheet);margin:0 -20px;padding:22px 0 18px;box-shadow:0 1px 0 var(--line),0 -1px 0 var(--line)}
+canvas{display:block;width:100%}
+#end{margin:30px 0 26px;min-height:6.4em;opacity:0;transition:opacity 1.2s}
+#end.on{opacity:1}
+#end p{margin:0}
+#end .big{font-size:clamp(25px,7.2vw,38px);font-weight:700;line-height:1.55}
+#end .sub{font-family:"Klee One",cursive;color:var(--voice);font-size:17px;margin-top:10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .main{grid-column:1/-1}
+#peek{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#out{margin-top:22px;scroll-margin-top:16px}#out img{width:100%;display:block;border:1px solid var(--line)}
+footer{background:var(--ink);color:#dfe8ea;padding:34px 20px 40px}
+footer div{max-width:640px;margin:0 auto}
+footer strong{display:block;font-size:20px;color:#fff}
+footer p{margin:4px 0 0;font-size:15px}footer small{display:block;margin-top:18px;font-size:12.5px;color:#a9bbc1}
+@media(min-width:700px){#sheet{margin:0}}
+@media(prefers-reduced-motion:reduce){#end{transition:none}}
+</style></head><body>
+<main>
+<section id="ask">
+<h1><span>言えないことを、</span><span>音にする</span></h1>
+<p class="lead">言えなかったひと言を、書いてください。<br>言葉は消えて、曲だけが残ります。</p>
+<label for="w">だれにも見せない、ひと言（24字まで）</label>
+<input id="w" maxlength="24" autocomplete="off" placeholder="ここに書く">
+<div class="ex"><button type="button">ずっと、好きでした</button><button type="button">行かないで</button><button type="button">あの日は、ごめん</button></div>
+<button class="main" id="go" disabled>音にする</button>
+<p class="note">音が出ます。書いた言葉は、どこにも送られません。</p>
+</section>
+<section id="play" hidden>
+<p id="tap" hidden role="status">画面を一度タップすると、音が出ます。</p><div id="sheet"><canvas id="c" role="img" aria-label="あなたの言葉から生まれた楽譜"></canvas></div>
+<div id="end" aria-live="polite"><p class="big">言えないことは、<br>ぜんぶ音にした。</p><p class="sub">余白に、もうひとつの声を足しました。</p></div>
+<div class="acts"><button class="main" id="again">もう一度、聴く</button><button id="peek">長押しで言葉が戻る</button><button id="save">画像を保存する</button><button id="song">曲を保存する</button><button id="new">別のひと言</button></div>
+<p class="note">画像に、言葉は写りません。</p>
+<div id="out"></div>
+</section>
+</main>
+<footer><div><strong>楽譜の余白に、君の声</strong><p>本編は1月3日（日）19時、YouTubeで。</p><small>この作品はフィクションです。制作の一部に生成AIを使っています。<br>© 2027 ふたつづBL</small></div></footer>
+<script>
+"use strict";
+const P={clef:"M314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288 1100Q295 1142 307 1177Q320 1217 341 1252Q362 1288 386 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 908Q496 837 460 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 468Q604 433 632 377Q661 321 661 254Q661 177 622 116Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164Q544 -182 545 -195Q546 -208 546 -225Q546 -275 522 -314Q497 -354 456 -376Q414 -398 363 -398Q311 -398 271 -378Q231 -359 208 -324Q185 -290 185 -245Q185 -197 212 -165Q238 -133 287 -133Q329 -133 356 -164Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -160Q503 -131 493 -91Q483 -51 478 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192 675Q253 741 314 801ZM341 826Q364 838 390 870Q416 903 440 945Q464 987 479 1030Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398 1162Q376 1140 358 1104Q341 1067 331 1022Q321 977 321 930Q321 898 328 872Q334 846 341 826ZM495 55Q593 97 593 227Q593 270 571 306Q549 341 512 362Q475 383 429 383ZM398 379Q371 373 347 354Q323 334 308 306Q294 279 294 248Q294 223 307 196Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 302 151Q271 176 254 212Q236 247 236 287Q236 330 254 370Q271 410 302 442Q334 474 374 490L345 641Q229 547 174 456Q120 366 120 277Q120 212 154 156Q188 100 247 66Q306 31 380 31Q400 31 420 35Q441 39 464 45Z",flat:"M50 615H81V225Q118 262 165 262Q197 262 223 240Q249 219 249 178Q249 146 230 119Q211 92 179 65L110 6Q91 -10 76 -26Q61 -41 50 -55ZM81 12Q107 40 125 64Q143 87 153 105Q164 124 170 140Q175 156 175 170Q175 198 162 210Q149 223 134 223Q118 223 102 212Q87 200 81 180Z",r4:"M147 878 307 683Q257 624 230 581Q203 538 203 494Q203 457 227 416Q251 376 303 314L287 292Q243 320 205 320Q177 320 163 302Q149 283 149 257Q149 225 162 196Q176 168 199 142L186 123Q117 173 84 214Q51 255 51 303Q51 346 78 366Q105 386 143 386Q173 386 221 363V365L67 570Q168 659 168 736Q168 797 104 878Z",r8:"M155 269 251 609Q230 590 204 582Q177 574 151 574Q108 574 79 597Q50 620 50 663Q50 691 70 710Q90 730 121 730Q150 730 168 712Q187 693 187 662Q187 640 177 623Q177 617 189 617Q244 617 294 703H312L191 269Z"};
+const $=i=>document.getElementById(i),INK="#17323b",LINE="#8fa5ac",VOICE="#c2562b";
+/* ---- 言葉 → 曲 ---- */
+const ROWS=["あかさたなはまやらわがざだばぱぁゃ","いきしちにひみりぎじぢびぴぃ","うくすつぬふむゆるぐずづぶぷぅゅ","えけせてねへめれげぜでべぺぇ","おこそとのほもよろをごぞどぼぽぉょん"];
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const hira=c=>c>="ァ"&&c<="ヶ"?String.fromCharCode(c.charCodeAt(0)-96):c;
+const vowel=c=>{c=hira(c);const i=ROWS.findIndex(r=>r.includes(c));return i>=0?i:hash(c)%5};
+const isRest=c=>/[\s、。，．,.…・！？!?「」『』ー〜~]/.test(c);
+// 音階の段（0=ト長でなくヘ長調のF4）。1段=1音
+const SC=[0,2,4,5,7,9,11];
+const midi=d=>65+12*Math.floor(d/7)+SC[((d%7)+7)%7];
+const PROG=[[0,4,5,3],[0,5,3,4],[3,4,2,5]];
+const PAT=[[2,2,2,2],[3,1,2,2],[2,1,1,4],[1,1,2,4],[2,2,4],[4,2,2],[3,1,4],[2,2,1,1,2]];
+function compose(text){
+ const h=hash(text),ch=[...text],prog=PROG[h%3],q=ch.slice(),bars=[];let prev=4,n=0;
+ const near=(set,want)=>{let b=null,bd=99;for(let d=1;d<=8;d++){if(!set.includes(((d%7)+7)%7))continue;const s=Math.abs(d-want)+Math.abs(d-prev)*.55+(d===prev?.8:0);if(s<bd){bd=s;b=d}}return b};
+ const fill=(src,lyr)=>{while(src.length){
+  const root=prog[bars.length%4],tones=[root,(root+2)%7,(root+4)%7],pat=PAT[(h>>>(bars.length*3%24))%8],ev=[];let t=0;
+  for(const len of pat){const c=src.shift();
+   if(c===undefined){if(ev.length)ev[ev.length-1].len+=8-t;break}
+   if(isRest(c))ev.push({t,len,rest:1,ch:lyr?c:""});
+   else{const strong=t%4===0,set=strong?tones:[0,1,2,4,5];const want=[6,8,3,5,2][vowel(c)];const d=near(set,want);prev=d;ev.push({t,len,d,ch:lyr?c:""})}
+   t+=len}
+  const l=ev[ev.length-1];if(ev.length===1&&l.rest)l.len=8;
+  bars.push({root,ev})}};
+ fill(q.slice(),true);
+ // 最後は主音へ
+ const settle=()=>{const b=bars[bars.length-1];b.root=0;let l=b.ev[b.ev.length-1];if(l.rest){l.rest=0}l.d=prev>5?7:0;if(l.d===0&&prev>3)l.d=2;b.ev.forEach(e=>{if(!e.rest&&e!==l&&e.t%4===0)e.d=near([0,2,4],e.d)})};
+ if(bars.length<5){fill(ch.slice().reverse().filter(c=>!isRest(c)).concat(bars.length<2?ch.filter(c=>!isRest(c)):[]),false)}
+ while(bars.length<4)fill(ch.filter(c=>!isRest(c)),false);
+ settle();
+ const half=Math.floor(bars.length/2);
+ bars.forEach((b,i)=>{b.two=i>=half;if(b.two){const T=[b.root,(b.root+2)%7,(b.root+4)%7];b.ev.forEach(e=>{if(e.rest)return;let d=e.d-2;while(!T.includes(((d%7)+7)%7)&&d>e.d-5)d--;e.h=Math.max(d,-3)})}});
+ return{bars,bpm:72+h%14,no:h%900+100}}
+/* ---- 譜面 ---- */
+function layout(S,W){
+ const narrow=W<560,per=narrow?2:3,sp=narrow?8.5:9.5,m=narrow?16:30,sysH=sp*15.5,top=sp*9.2,head=narrow?4.9:4.6;let sys=[];
+ for(let i=0;i<S.bars.length;i+=per)sys.push(S.bars.slice(i,i+per));
+ let k=0;const L={W,sp,m,notes:[],bars:[],sys:[],H:0};
+ sys.forEach((bs,s)=>{const y=top+s*sysH,x0=m+sp*head,x1=W-m,bw=(x1-x0)/per;const last=s===sys.length-1;L.sys.push({y,x0:m,x1:last?x0+bw*bs.length:x1});
+  bs.forEach((b,i)=>{const bx=x0+i*bw;const wt=b.ev.map(e=>.9+e.len*.42),sum=wt.reduce((a,c)=>a+c,0);let x=bx+sp*.9,av=bw-sp*1.5;
+   b.ev.forEach((e,j)=>{L.notes.push({e,x:x+sp*.4,y,two:b.two,bar:k});x+=av*wt[j]/sum});L.bars.push({x:bx+bw,y,end:k===S.bars.length-1});k++})});
+ L.H=top+sys.length*sysH-sp*2.6;return L}
+const F=Object.fromEntries(Object.entries(P).map(([k,v])=>[k,new Path2D(v)]));
+function glyph(g,p,x,y,sp,c){g.save();g.translate(x,y);g.scale(sp/250,-sp/250);g.fillStyle=c;g.fill(p);g.restore()}
+function head(g,x,y,sp,len,c,up,stem){g.save();g.translate(x,y);g.rotate(-.35);g.beginPath();g.ellipse(0,0,sp*.66,sp*.47,0,0,7);g.fillStyle=g.strokeStyle=c;if(len>=4){g.lineWidth=sp*.2;g.stroke()}else g.fill();g.restore();
+ g.strokeStyle=g.fillStyle=c;if(len<8){const sx=x+(up?1:-1)*sp*.58,ey=y+(up?-1:1)*sp*3.3;g.lineWidth=sp*.14;g.beginPath();g.moveTo(sx,y);g.lineTo(sx,ey);g.stroke();
+  if(len===1){const u=up?1:-1;g.beginPath();g.moveTo(sx,ey);g.bezierCurveTo(sx+sp*.1,ey+u*sp*.9,sx+sp*1.25,ey+u*sp*1.1,sx+sp*.75,ey+u*sp*2.3);g.bezierCurveTo(sx+sp*.95,ey+u*sp*1.4,sx+sp*.3,ey+u*sp*1.1,sx,ey+u*sp*.75);g.fill()}}
+ if(len===3||len===6||len===7){g.beginPath();g.arc(x+sp*1.15,y-sp*.25,sp*.17,0,7);g.fill()}}
+// d(段) → 高さ。F4は下から1つめの間、下線E4 = -1
+const ny=(y,d,sp)=>y+sp*2-(d+1)*sp/2;
+function ledger(g,x,y,d,sp){g.strokeStyle=LINE;g.lineWidth=1;for(let k=-3;k>=d;k-=2){g.beginPath();g.moveTo(x-sp*1.1,ny(y,k,sp));g.lineTo(x+sp*1.1,ny(y,k,sp));g.stroke()}}
+function draw(g,S,L,o){const{sp,m,W}=L;g.fillStyle="#fbfcfb";g.fillRect(0,0,W,L.H);
+ g.fillStyle=INK;g.textAlign="center";g.font='700 '+sp*2.3+'px "Zen Old Mincho",serif';g.fillText("言えなかったこと",W/2,sp*2.4);
+ g.font='500 '+sp*1.5+'px "Zen Old Mincho",serif';g.fillStyle="#5b727a";g.textAlign="right";g.fillText("第"+S.no+"番",W-m,sp*4.6);
+ for(const s of L.sys){g.strokeStyle=LINE;g.lineWidth=1;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(s.x0,s.y+i*sp);g.lineTo(s.x1,s.y+i*sp);g.stroke()}
+  g.beginPath();g.moveTo(s.x0,s.y-2*sp);g.lineTo(s.x0,s.y+2*sp);g.stroke();
+  glyph(g,F.clef,s.x0+sp*.1,s.y+2*sp,sp,INK);glyph(g,F.flat,s.x0+sp*3,s.y+sp*.45,sp,INK)}
+ for(const b of L.bars){g.strokeStyle=LINE;g.lineWidth=1;g.beginPath();g.moveTo(b.x,b.y-2*sp);g.lineTo(b.x,b.y+2*sp);g.stroke();if(b.end){g.strokeStyle=INK;g.lineWidth=sp*.36;g.beginPath();g.moveTo(b.x-sp*.2,b.y-2*sp);g.lineTo(b.x-sp*.2,b.y+2*sp);g.stroke();g.lineWidth=1;g.beginPath();g.moveTo(b.x-sp*.8,b.y-2*sp);g.lineTo(b.x-sp*.8,b.y+2*sp);g.stroke()}}
+ L.notes.forEach((n,i)=>{const{e,x,y}=n,a=o.show(i);
+  if(e.ch){const w=o.word(i);if(w>0){g.globalAlpha=w;g.fillStyle=INK;g.textAlign="center";g.font='600 '+sp*2.05+'px "Klee One",cursive';g.fillText(e.ch,x,y+sp*(7.6-(1-w)*3));g.globalAlpha=1}}
+  if(a<=0)return;g.globalAlpha=Math.min(1,a);
+  if(e.rest)glyph(g,e.len===1?F.r8:F.r4,x-sp*.7,y+2*sp,sp,INK);
+  else{const Y=ny(y,e.d,sp);if(n.two){const h=ny(y,e.h,sp);ledger(g,x,y,e.h,sp);head(g,x,h,sp,e.len,VOICE,false)}head(g,x,Y,sp,e.len,INK,n.two||e.d<5)}
+  if(o.now===i&&!e.rest){g.globalAlpha=.16;g.fillStyle=VOICE;g.beginPath();g.arc(x,ny(y,e.d,sp),sp*2.1,0,7);g.fill()}
+  g.globalAlpha=1})}
+/* ---- 音 ---- */
+let ac,bus,live=[],mute;
+// 消音スイッチが入ったスマホでも鳴るように、無音の音声を一緒に流す
+function silent(){if(!mute){const n=8000,b=new DataView(new ArrayBuffer(44+n)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,"RIFF");b.setUint32(4,36+n,true);w(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,"data");b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
+ mute=new Audio(URL.createObjectURL(new Blob([b.buffer],{type:"audio/wav"})));mute.loop=true;mute.setAttribute("playsinline","")}const p=mute.play();if(p)p.catch(()=>{})}
+const wakeUp=()=>{if(ac&&ac.state!=="running"&&!$("play").hidden)ac.resume()};
+["touchend","pointerup","click"].forEach(n=>addEventListener(n,wakeUp,{passive:true}));
+function makeBus(x){const comp=x.createDynamicsCompressor();comp.connect(x.destination);const o=x.createGain();o.gain.value=1.15;o.connect(comp);
+ const n=x.sampleRate*2.6|0,b=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=(Math.random()*2-1-l)*.32;d[i]=l*Math.pow(1-i/n,2.8)}}
+ const v=x.createConvolver();v.buffer=b;const g=x.createGain();g.gain.value=.55;o.connect(v);v.connect(g);g.connect(comp);return o}
+function audio(){silent();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=makeBus(ac)}ac.resume()}
+function tone(m,t,dur,vol,kind){const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(6500,f*(kind?3.2:5));g.connect(lp);lp.connect(bus);
+ const rel=kind?dur*.96:dur+1.1;g.gain.setValueAtTime(0,t);
+ if(kind){g.gain.linearRampToValueAtTime(vol,t+.09);g.gain.setValueAtTime(vol,t+dur*.65);g.gain.linearRampToValueAtTime(0,t+rel)}
+ else{g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(vol*.32,t+.45);g.gain.exponentialRampToValueAtTime(.0006,t+rel)}
+ for(const[k,a]of(kind?[[1,.8],[2,.22],[3,.1]]:[[1,1],[2,.34],[3,.13],[4.01,.06]])){const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*k;q.gain.value=a;o.connect(q);q.connect(g);
+  if(kind){const v=ac.createOscillator(),d=ac.createGain();v.frequency.value=5;d.gain.value=f*k*.004;v.connect(d);d.connect(o.frequency);v.start(t);v.stop(t+rel+.05)}
+  o.start(t);o.stop(t+rel+.05);live.push(o)}}
+const stopAll=()=>{live.forEach(o=>{try{o.stop()}catch(e){}});live=[]};
+/* ---- 進行 ---- */
+let S,L,T1=0,T0,times,total,raf,done,peek=false;
+function size(){if(!S)return;const c=$("c"),W=c.parentElement.clientWidth,r=Math.min(3,devicePixelRatio||1);L=layout(S,W);c.width=W*r;c.height=L.H*r;c.style.height=L.H+"px";c.getContext("2d").setTransform(r,0,0,r,0,0)}
+function frame(){const now=done?1e9:ac.currentTime-T0,g=$("c").getContext("2d");let cur=-1;times.forEach((t,i)=>{if(now>=t)cur=i});
+ draw(g,S,L,{now:done?-1:cur,show:i=>(now-times[i])*7,word:i=>peek?1:now<times[i]?1:1-(now-times[i])*1.5});
+ $("tap").hidden=done||ac.state==="running"||performance.now()-T1<900;if(!done&&now>total){done=true;setTimeout(()=>{if(done&&mute)mute.pause()},2500);$("end").classList.add("on")}if(!done)raf=requestAnimationFrame(frame);else if(now<1e8)requestAnimationFrame(frame)}
+function schedule(at){const q=30/S.bpm,times=[];
+ S.bars.forEach((b,i)=>{const t=at+i*8*q,last=i===S.bars.length-1,r=b.root;
+  b.ev.forEach(e=>{times.push((i*8+e.t)*q);if(!e.rest){tone(midi(e.d)+12,t+e.t*q,e.len*q,.3);if(b.two)tone(midi(e.h),t+e.t*q+.02,e.len*q,.2,1)}});
+  const base=r>3?r-7:r,A=last?[base-7,base-3,base,base+2]:[base-7,base-3,base,base+2,base+4,base+2,base,base-3];
+  A.forEach((d,j)=>tone(midi(d),t+j*q,(last?8:2.4)*q,j?.085:.16))});
+ return times}
+function start(){cancelAnimationFrame(raf);audio();stopAll();size();done=false;$("end").classList.remove("on");const q=30/S.bpm;T0=ac.currentTime+1.3;T1=performance.now();
+ times=schedule(T0);
+ total=S.bars.length*8*q+.4;frame()}
+const inp=$("w"),ready=()=>[...inp.value].some(c=>!isRest(c));
+inp.oninput=()=>$("go").disabled=!ready();
+document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{inp.value=b.textContent;inp.oninput()});
+inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&ready())$("go").click()};
+$("go").onclick=()=>{S=compose(inp.value.trim());inp.blur();$("ask").hidden=true;$("play").hidden=false;$("out").replaceChildren();scrollTo(0,0);start()};
+$("again").onclick=()=>{scrollTo(0,0);start()};
+$("new").onclick=()=>{done=true;cancelAnimationFrame(raf);stopAll();if(mute)mute.pause();$("play").hidden=true;$("ask").hidden=false;inp.value="";inp.oninput();scrollTo(0,0)};
+const pk=v=>{peek=v;if(done)frame()};const pb=$("peek");
+pb.onpointerdown=e=>{pb.setPointerCapture(e.pointerId);pk(true)};pb.onpointerup=pb.onpointercancel=()=>pk(false);pb.oncontextmenu=e=>e.preventDefault();
+pb.onkeydown=e=>{if(e.key===" "||e.key==="Enter")pk(true)};pb.onkeyup=()=>pk(false);
+addEventListener("resize",()=>{if(!$("play").hidden){size();if(done)frame()}});
+$("save").onclick=()=>{const w=540,l=layout(S,w),band=250,c=document.createElement("canvas"),g=c.getContext("2d");c.width=w*2;c.height=(l.H+band+22)*2;g.scale(2,2);g.fillStyle="#fbfcfb";g.fillRect(0,0,w,40);g.translate(0,22);draw(g,S,l,{now:-1,show:()=>1,word:()=>0});
+ g.fillStyle=INK;g.fillRect(0,l.H,w,band);g.fillStyle="#fff";g.textAlign="left";g.font='700 38px "Zen Old Mincho",serif';g.fillText("言えないことは、",34,l.H+72);g.fillText("ぜんぶ音にした。",34,l.H+130);g.font='500 18px "Zen Old Mincho",serif';g.fillStyle="#c9d6da";g.fillText("楽譜の余白に、君の声",34,l.H+196);
+ const u=c.toDataURL("image/png"),raw=atob(u.split(",")[1]),a=new Uint8Array(raw.length);for(let k=0;k<raw.length;k++)a[k]=raw.charCodeAt(k);
+ const i=new Image();i.alt="あなたの曲の楽譜";i.src=u;give(i,new Blob([a],{type:"image/png"}),"gakufu-"+S.no+".png","この画像を保存","保存できないときは、画像を長押ししてください。");i.onload=()=>$("out").scrollIntoView({behavior:"smooth",block:"start"})};
+// 見本と保存ボタンを出す。スマホは共有の画面、パソコンはダウンロード
+function give(el,blob,name,label,tip){const b=document.createElement("button"),p=document.createElement("p");b.className="main";b.textContent=label;b.style.marginBottom="12px";p.className="note";p.textContent=tip;$("out").replaceChildren(b,el,p);
+ const file=new File([blob],name,{type:blob.type}),down=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove()};
+ b.onclick=async()=>{const phone=matchMedia("(pointer:coarse)").matches;if(phone&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}down()}}
+function wav(buf){const n=buf.length,c=2,v=new DataView(new ArrayBuffer(44+n*4)),w=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0))),r=buf.sampleRate;w(0,"RIFF");v.setUint32(4,36+n*4,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,r,true);v.setUint32(28,r*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*4,true);
+ const a=buf.getChannelData(0),b=buf.getChannelData(1);for(let i=0;i<n;i++){v.setInt16(44+i*4,Math.max(-1,Math.min(1,a[i]))*32767,true);v.setInt16(46+i*4,Math.max(-1,Math.min(1,b[i]))*32767,true)}return new Blob([v.buffer],{type:"audio/wav"})}
+$("song").onclick=async()=>{const b=$("song");b.disabled=true;b.textContent="録音しています…";const keep=[ac,bus,live];
+ try{const sec=S.bars.length*240/S.bpm+3.5,O=window.OfflineAudioContext||window.webkitOfflineAudioContext,x=new O(2,Math.ceil(44100*sec),44100);
+  ac=x;bus=makeBus(x);live=[];try{schedule(.3)}finally{[ac,bus,live]=keep}
+  const blob=wav(await x.startRendering()),el=document.createElement("audio");el.controls=true;el.style.width="100%";el.src=URL.createObjectURL(blob);el.onplay=stopAll;
+  give(el,blob,"gakufu-"+S.no+".wav","この曲を保存","再生して、聴いてから保存できます。");$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+ catch(e){const p=document.createElement("p");p.className="note";p.textContent="この画面では、曲を保存できませんでした。SafariかChromeで開くと保存できます。";$("out").replaceChildren(p)}
+ b.disabled=false;b.textContent="曲を保存する"};
+</script></body></html>
