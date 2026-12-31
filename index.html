@@ -37,7 +37,7 @@ canvas{display:block;width:100%}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acts .main{grid-column:1/-1}
 #peek{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#out{margin-top:22px;scroll-margin-top:16px}#out img{width:100%;display:block;border:1px solid var(--line)}
+#out{margin-top:22px;scroll-margin-top:16px}#out video,#out canvas{width:min(100%,300px);margin:0 auto;display:block;border:1px solid var(--line)}#out img{width:100%;display:block;border:1px solid var(--line)}
 footer{background:var(--ink);color:#dfe8ea;padding:34px 20px 40px}
 footer div{max-width:640px;margin:0 auto}
 footer strong{display:block;font-size:20px;color:#fff}
@@ -58,8 +58,8 @@ footer p{margin:4px 0 0;font-size:15px}footer small{display:block;margin-top:18p
 <section id="play" hidden>
 <p id="tap" hidden role="status">画面を一度タップすると、音が出ます。</p><div id="sheet"><canvas id="c" role="img" aria-label="あなたの言葉から生まれた楽譜"></canvas></div>
 <div id="end" aria-live="polite"><p class="big">言えないことは、<br>ぜんぶ音にした。</p><p class="sub">余白に、もうひとつの声を足しました。</p></div>
-<div class="acts"><button class="main" id="again">もう一度、聴く</button><button id="peek">長押しで言葉が戻る</button><button id="save">画像を保存する</button><button id="song">曲を保存する</button><button id="new">別のひと言</button></div>
-<p class="note">画像に、言葉は写りません。</p>
+<div class="acts"><button class="main" id="again">もう一度、聴く</button><button id="save">画像を保存する</button><button id="movie">動画を保存する</button><button id="peek">長押しで言葉が戻る</button><button id="song">曲だけ保存する</button><button id="new" style="grid-column:1/-1">別のひと言</button></div>
+<p class="note">画像と動画に、言葉は写りません。</p>
 <div id="out"></div>
 </section>
 </main>
@@ -141,7 +141,7 @@ const wakeUp=()=>{if(ac&&ac.state!=="running"&&!$("play").hidden)ac.resume()};
 ["touchend","pointerup","click"].forEach(n=>addEventListener(n,wakeUp,{passive:true}));
 function makeBus(x){const comp=x.createDynamicsCompressor();comp.connect(x.destination);const o=x.createGain();o.gain.value=1.15;o.connect(comp);
  const n=x.sampleRate*2.6|0,b=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=(Math.random()*2-1-l)*.32;d[i]=l*Math.pow(1-i/n,2.8)}}
- const v=x.createConvolver();v.buffer=b;const g=x.createGain();g.gain.value=.55;o.connect(v);v.connect(g);g.connect(comp);return o}
+ const v=x.createConvolver();v.buffer=b;const g=x.createGain();g.gain.value=.55;o.connect(v);v.connect(g);g.connect(comp);o.out=comp;return o}
 function audio(){silent();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();bus=makeBus(ac)}ac.resume()}
 function tone(m,t,dur,vol,kind){const f=440*2**((m-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=Math.min(6500,f*(kind?3.2:5));g.connect(lp);lp.connect(bus);
  const rel=kind?dur*.96:dur+1.1;g.gain.setValueAtTime(0,t);
@@ -171,13 +171,13 @@ inp.oninput=()=>$("go").disabled=!ready();
 document.querySelectorAll(".ex button").forEach(b=>b.onclick=()=>{inp.value=b.textContent;inp.oninput()});
 inp.onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&ready())$("go").click()};
 $("go").onclick=()=>{S=compose(inp.value.trim());inp.blur();$("ask").hidden=true;$("play").hidden=false;$("out").replaceChildren();scrollTo(0,0);start()};
-$("again").onclick=()=>{scrollTo(0,0);start()};
-$("new").onclick=()=>{done=true;cancelAnimationFrame(raf);stopAll();if(mute)mute.pause();$("play").hidden=true;$("ask").hidden=false;inp.value="";inp.oninput();scrollTo(0,0)};
+$("again").onclick=()=>{if(rec)rec.cancel();scrollTo(0,0);start()};
+$("new").onclick=()=>{if(rec)rec.cancel();done=true;cancelAnimationFrame(raf);stopAll();if(mute)mute.pause();$("play").hidden=true;$("ask").hidden=false;inp.value="";inp.oninput();scrollTo(0,0)};
 const pk=v=>{peek=v;if(done)frame()};const pb=$("peek");
 pb.onpointerdown=e=>{pb.setPointerCapture(e.pointerId);pk(true)};pb.onpointerup=pb.onpointercancel=()=>pk(false);pb.oncontextmenu=e=>e.preventDefault();
 pb.onkeydown=e=>{if(e.key===" "||e.key==="Enter")pk(true)};pb.onkeyup=()=>pk(false);
 addEventListener("resize",()=>{if(!$("play").hidden){size();if(done)frame()}});
-$("save").onclick=()=>{const w=540,l=layout(S,w),band=250,c=document.createElement("canvas"),g=c.getContext("2d");c.width=w*2;c.height=(l.H+band+22)*2;g.scale(2,2);g.fillStyle="#fbfcfb";g.fillRect(0,0,w,40);g.translate(0,22);draw(g,S,l,{now:-1,show:()=>1,word:()=>0});
+$("save").onclick=()=>{if(rec)return;const w=540,l=layout(S,w),band=250,c=document.createElement("canvas"),g=c.getContext("2d");c.width=w*2;c.height=(l.H+band+22)*2;g.scale(2,2);g.fillStyle="#fbfcfb";g.fillRect(0,0,w,40);g.translate(0,22);draw(g,S,l,{now:-1,show:()=>1,word:()=>0});
  g.fillStyle=INK;g.fillRect(0,l.H,w,band);g.fillStyle="#fff";g.textAlign="left";g.font='700 38px "Zen Old Mincho",serif';g.fillText("言えないことは、",34,l.H+72);g.fillText("ぜんぶ音にした。",34,l.H+130);g.font='500 18px "Zen Old Mincho",serif';g.fillStyle="#c9d6da";g.fillText("楽譜の余白に、君の声",34,l.H+196);
  const u=c.toDataURL("image/png"),raw=atob(u.split(",")[1]),a=new Uint8Array(raw.length);for(let k=0;k<raw.length;k++)a[k]=raw.charCodeAt(k);
  const i=new Image();i.alt="あなたの曲の楽譜";i.src=u;give(i,new Blob([a],{type:"image/png"}),"gakufu-"+S.no+".png","この画像を保存","保存できないときは、画像を長押ししてください。");i.onload=()=>$("out").scrollIntoView({behavior:"smooth",block:"start"})};
@@ -187,11 +187,30 @@ function give(el,blob,name,label,tip){const b=document.createElement("button"),p
  b.onclick=async()=>{const phone=matchMedia("(pointer:coarse)").matches;if(phone&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}down()}}
 function wav(buf){const n=buf.length,c=2,v=new DataView(new ArrayBuffer(44+n*4)),w=(o,t)=>[...t].forEach((x,i)=>v.setUint8(o+i,x.charCodeAt(0))),r=buf.sampleRate;w(0,"RIFF");v.setUint32(4,36+n*4,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,r,true);v.setUint32(28,r*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*4,true);
  const a=buf.getChannelData(0),b=buf.getChannelData(1);for(let i=0;i<n;i++){v.setInt16(44+i*4,Math.max(-1,Math.min(1,a[i]))*32767,true);v.setInt16(46+i*4,Math.max(-1,Math.min(1,b[i]))*32767,true)}return new Blob([v.buffer],{type:"audio/wav"})}
-$("song").onclick=async()=>{const b=$("song");b.disabled=true;b.textContent="録音しています…";const keep=[ac,bus,live];
+let rec=null;
+$("movie").onclick=()=>{const b=$("movie"),fail=()=>{const p=document.createElement("p");p.className="note";p.textContent="この画面では、動画を作れませんでした。SafariかChromeの新しいもので開くと作れます。";$("out").replaceChildren(p);b.disabled=false;b.textContent="動画を保存する";rec=null};
+ if(rec)return;
+ try{const w=540,h=960,l=layout(S,w),c=document.createElement("canvas"),g=c.getContext("2d"),p=document.createElement("p");c.width=720;c.height=1280;g.scale(720/w,720/w);
+  p.className="note";p.setAttribute("role","status");p.textContent="曲を流しながら、録画しています。画面はこのままでお待ちください。";
+  const type=["video/mp4;codecs=avc1.42E01F,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t));if(!type)throw 0;
+  start();b.disabled=true;b.textContent="録画しています…";$("out").replaceChildren(p,c);
+  const paint=()=>{const now=ac.currentTime-T0;let cur=-1;times.forEach((t,i)=>{if(now>=t)cur=i});g.fillStyle="#fbfcfb";g.fillRect(0,0,w,h);const y=Math.max(24,(h-250-l.H)/2);g.save();g.translate(0,y);draw(g,S,l,{now:now>total?-1:cur,show:i=>(now-times[i])*7,word:()=>0});g.restore();
+   g.fillStyle=INK;g.fillRect(0,h-250,w,250);g.textAlign="left";g.globalAlpha=Math.max(0,Math.min(1,(now-total+1.2)/1.2));g.fillStyle="#fff";g.font='700 38px "Zen Old Mincho",serif';g.fillText("言えないことは、",34,h-178);g.fillText("ぜんぶ音にした。",34,h-120);g.globalAlpha=1;g.font='500 18px "Zen Old Mincho",serif';g.fillStyle="#c9d6da";g.fillText("楽譜の余白に、君の声",34,h-54)};
+  paint();const dest=ac.createMediaStreamDestination();bus.out.connect(dest);
+  const st=new MediaStream([...c.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]),m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:3e6,audioBitsPerSecond:128e3}),ch=[];let id,off=false;
+  rec={cancel(){off=true;cancelAnimationFrame(id);try{m.stop()}catch(e){}}};
+  m.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};m.onerror=()=>{off=true;fail()};
+  m.onstop=()=>{try{bus.out.disconnect(dest)}catch(e){}st.getTracks().forEach(t=>t.stop());rec=null;b.disabled=false;b.textContent="動画を保存する";if(off)return;
+   const t=type.split(";")[0],blob=new Blob(ch,{type:t}),v=document.createElement("video");v.controls=true;v.playsInline=true;v.src=URL.createObjectURL(blob);v.onplay=stopAll;
+   give(v,blob,"gakufu-"+S.no+(t==="video/mp4"?".mp4":".webm"),"この動画を保存・送る","「ビデオを保存」で写真に入ります。LINEにも送れます。");$("out").scrollIntoView({behavior:"smooth",block:"start"})};
+  m.start(1000);$("out").scrollIntoView({behavior:"smooth",block:"start"});
+  const loop=()=>{paint();if(ac.currentTime-T0>total+2.6)m.stop();else id=requestAnimationFrame(loop)};loop()}
+ catch(e){fail()}};
+$("song").onclick=async()=>{if(rec)return;const b=$("song");b.disabled=true;b.textContent="録音しています…";const keep=[ac,bus,live];
  try{const sec=S.bars.length*240/S.bpm+3.5,O=window.OfflineAudioContext||window.webkitOfflineAudioContext,x=new O(2,Math.ceil(44100*sec),44100);
   ac=x;bus=makeBus(x);live=[];try{schedule(.3)}finally{[ac,bus,live]=keep}
   const blob=wav(await x.startRendering()),el=document.createElement("audio");el.controls=true;el.style.width="100%";el.src=URL.createObjectURL(blob);el.onplay=stopAll;
-  give(el,blob,"gakufu-"+S.no+".wav","この曲を保存","再生して、聴いてから保存できます。");$("out").scrollIntoView({behavior:"smooth",block:"start"})}
+  give(el,blob,"gakufu-"+S.no+".wav","この曲を保存","iPhoneでは「ファイル」に保存されます。写真に入れたいときや、LINEで送りたいときは、動画を保存してください。");$("out").scrollIntoView({behavior:"smooth",block:"start"})}
  catch(e){const p=document.createElement("p");p.className="note";p.textContent="この画面では、曲を保存できませんでした。SafariかChromeで開くと保存できます。";$("out").replaceChildren(p)}
- b.disabled=false;b.textContent="曲を保存する"};
+ b.disabled=false;b.textContent="曲だけ保存する"};
 </script></body></html>
